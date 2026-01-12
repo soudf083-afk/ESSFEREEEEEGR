@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إتقان | رحلتك نحو إتقان القرآن</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --quiet-green: #1e3f1c;
+        --soft-gold: #c5a059;
+        --pale-gold: #fdfaf3;
+      }
+      body {
+        font-family: 'Tajawal', sans-serif;
+        background-color: #f8fafc;
+      }
+      .quran-font {
+        font-family: 'Amiri', serif;
+      }
+      .bg-quiet-green { background-color: var(--quiet-green); }
+      .text-quiet-green { color: var(--quiet-green); }
+      .border-quiet-green { border-color: var(--quiet-green); }
+      
+      .bg-soft-gold { background-color: var(--soft-gold); }
+      .text-soft-gold { color: var(--soft-gold); }
+      .border-soft-gold { border-color: var(--soft-gold); }
+      
+      @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+      }
+      .animate-float {
+        animation: float 3s ease-in-out infinite;
+      }
+      .gold-gradient {
+        background: linear-gradient(135deg, #c5a059 0%, #e8d1a7 50%, #c5a059 100%);
+      }
+      .mushaf-shadow {
+        box-shadow: 0 20px 50px -12px rgba(30, 63, 28, 0.15);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "recharts": "https://esm.sh/recharts@^3.6.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.35.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3"
+  }
+}
+</script>
+</head>
+  <body class="text-slate-900">
+    <div id="root"></div>
+  </body>
+</html>

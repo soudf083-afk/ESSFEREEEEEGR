@@ -1,0 +1,7 @@
+{
+  "name": "إتقان - Itqan",
+  "description": "منصة 'إتقان' التفاعلية لحفظ وتجويد القرآن الكريم، تجمع بين هدوء التصميم ودقة التقنية.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
