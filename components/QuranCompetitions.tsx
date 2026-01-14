@@ -1,46 +1,52 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trophy, CheckCircle2, Play, Sparkles, X, AlertCircle, RefreshCw, Award } from 'lucide-react';
 
-// Mock data for the quiz. In a real application, this would be generated dynamically.
-const MOCK_QUESTIONS = [
-  {
-    question: "عَمَّ يَتَسَاءَلُونَ",
-    options: ["عَنِ النَّبَإِ الْعَظِيمِ", "الَّذِي هُمْ فِيهِ مُخْتَلِفُونَ", "كَلَّا سَيَعْلَمُونَ", "ثُمَّ كَلَّا سَيَعْلَمُونَ"],
-    answer: "عَنِ النَّبَإِ الْعَظِيمِ"
-  },
-  {
-    question: "وَجَعَلْنَا نَوْمَكُمْ",
-    options: ["لِبَاسًا", "سُبَاتًا", "مَعَاشًا", "سِرَاجًا وَهَّاجًا"],
-    answer: "سُبَاتًا"
-  },
-  {
-    question: "مَن المسؤول عن النفخ في الصور يوم القيامة؟",
-    options: ["جبريل عليه السلام", "ميكائيل عليه السلام", "إسرافيل عليه السلام", "ملك الموت عليه السلام"],
-    answer: "إسرافيل عليه السلام"
-  },
-  {
-    question: "ما هي السورة التي تعدل ثلث القرآن؟",
-    options: ["الفاتحة", "الإخلاص", "الناس", "الملك"],
-    answer: "الإخلاص"
-  },
-  {
-    question: "فِي أَيِّ سُورَةٍ ذُكِرَتْ قِصَّةُ أَصْحَابِ الْكَهْفِ؟",
-    options: ["البقرة", "يوسف", "الكهف", "مريم"],
-    answer: "الكهف"
-  }
+// New, expanded question bank with Juz association.
+const FULL_QUESTION_BANK = [
+  // Juz 30
+  { juz: 30, question: "عَمَّ يَتَسَاءَلُونَ", options: ["عَنِ النَّبَإِ الْعَظِيمِ", "الَّذِي هُمْ فِيهِ مُخْتَلِفُونَ", "كَلَّا سَيَعْلَمُونَ", "ثُمَّ كَلَّا سَيَعْلَمُونَ"], answer: "عَنِ النَّبَإِ الْعَظِيمِ" },
+  { juz: 30, question: "وَجَعَلْنَا نَوْمَكُمْ", options: ["لِبَاسًا", "سُبَاتًا", "مَعَاشًا", "سِرَاجًا وَهَّاجًا"], answer: "سُبَاتًا" },
+  { juz: 30, question: "قُلْ هُوَ اللَّهُ أَحَدٌ", options: ["اللَّهُ الصَّمَدُ", "لَمْ يَلِدْ وَلَمْ يُولَدْ", "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"], answer: "اللَّهُ الصَّمَدُ" },
+  { juz: 30, question: "ما هي السورة التي تعدل ثلث القرآن؟", options: ["الفاتحة", "الإخلاص", "الناس", "الملك"], answer: "الإخلاص" },
+  { juz: 30, question: "في أي سورة ورد قسم {وَالضُّحَىٰ}؟", options: ["الليل", "الشمس", "الفجر", "الضحى"], answer: "الضحى" },
+
+  // Juz 29
+  { juz: 29, question: "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ", options: ["عَلِيمٌ", "قَدِيرٌ", "حَكِيمٌ", "بَصِيرٌ"], answer: "قَدِيرٌ" },
+  { juz: 29, question: "فِي أَيِّ شَيْءٍ خُلِقَ الْإِنْسَانُ حَسَبَ سُورَةِ الْمُرْسَلَاتِ؟", options: ["مِّن مَّاءٍ مَّهِينٍ", "مِنْ طِينٍ لَازِبٍ", "مِنْ صَلْصَالٍ كَالْفَخَّارِ", "مِنْ نُطْفَةٍ"], answer: "مِّن مَّاءٍ مَّهِينٍ" },
+  { juz: 29, question: "ما هي السورة التي تُعرف بـ المنجية من عذاب القبر؟", options: ["يس", "الملك", "الواقعة", "الرحمن"], answer: "الملك" },
+  { juz: 29, question: "يَا أَيُّهَا الْمُزَّمِّلُ", options: ["قُمِ اللَّيْلَ إِلَّا قَلِيلًا", "قُمْ فَأَنذِرْ", "وَرَبَّكَ فَكَبِّرْ", "وَثِيَابَكَ فَطَهِّرْ"], answer: "قُمِ اللَّيْلَ إِلَّا قَلِيلًا" },
+
+  // Juz 1
+  { juz: 1, question: "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى", options: ["لِّلْعَالَمِينَ", "لِّلْمُؤْمِنِينَ", "لِّلْمُتَّقِينَ", "لِّلنَّاسِ"], answer: "لِّلْمُتَّقِينَ" },
+  { juz: 1, question: "ما هي السورة الأولى في القرآن الكريم؟", options: ["البقرة", "الفاتحة", "آل عمران", "الناس"], answer: "الفاتحة" },
+  { juz: 1, question: "مَا هُوَ أَوَّلُ نِدَاءٍ لِلنَّاسِ فِي الْقُرْآنِ؟", options: ["يَا أَيُّهَا النَّاسُ اعْبُدُوا رَبَّكُمُ", "يَا أَيُّهَا الَّذِينَ آمَنُوا", "يَا أَهْلَ الْكِتَابِ", "يَا بَنِي إِسْرَائِيلَ"], answer: "يَا أَيُّهَا النَّاسُ اعْبُدُوا رَبَّكُمُ" },
+  
+  // Juz 2
+  { juz: 2, question: "ما هي الآية التي تعتبر أعظم آية في القرآن الكريم؟", options: ["آية الدين", "آية الكرسي", "آخر آية من سورة البقرة", "أول آية من سورة آل عمران"], answer: "آية الكرسي" },
+  { juz: 2, question: "كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ", options: ["تَشْكُرُونَ", "تُفْلِحُونَ", "تَهْتَدُونَ", "تَتَّقُونَ"], answer: "تَتَّقُونَ" },
+
+  // Juz 15
+  { juz: 15, question: "فِي أَيِّ سُورَةٍ ذُكِرَتْ قِصَّةُ أَصْحَابِ الْكَهْفِ؟", options: ["البقرة", "يوسف", "الكهف", "مريم"], answer: "الكهف" },
+  { juz: 15, question: "ما اسم النبي الذي رافقه موسى عليه السلام في رحلته المذكورة في سورة الكهف؟", options: ["يوشع بن نون", "هارون", "الخضر", "شعيب"], answer: "الخضر" },
 ];
 
 const QuranCompetitions: React.FC = () => {
   const [selectedJuz, setSelectedJuz] = useState<number[]>([]);
   const [gameState, setGameState] = useState<'selection' | 'starting' | 'active' | 'results'>('selection');
+  const [quizError, setQuizError] = useState<string | null>(null);
   
   // Quiz state
-  const [questions] = useState(MOCK_QUESTIONS);
+  const [activeQuestions, setActiveQuestions] = useState<any[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    if (quizError) {
+      setQuizError(null);
+    }
+  }, [selectedJuz]);
 
   const toggleJuz = (num: number) => {
     setSelectedJuz(prev => 
@@ -50,6 +56,18 @@ const QuranCompetitions: React.FC = () => {
 
   const handleStart = () => {
     if (selectedJuz.length === 0) return;
+    setQuizError(null);
+
+    const filteredQuestions = FULL_QUESTION_BANK.filter(q => selectedJuz.includes(q.juz));
+
+    if (filteredQuestions.length === 0) {
+      setQuizError("عذراً، لا توجد أسئلة متاحة للأجزاء المحددة حالياً. يرجى اختيار أجزاء أخرى.");
+      return;
+    }
+    
+    const shuffled = filteredQuestions.sort(() => 0.5 - Math.random());
+    const selectedQuestions = shuffled.slice(0, 5); // Take up to 5 questions
+    setActiveQuestions(selectedQuestions);
     
     // Reset quiz state before starting
     setCurrentQuestionIndex(0);
@@ -63,14 +81,14 @@ const QuranCompetitions: React.FC = () => {
   
   const handleCheckAnswer = () => {
     if (!selectedAnswer) return;
-    if (selectedAnswer === questions[currentQuestionIndex].answer) {
+    if (selectedAnswer === activeQuestions[currentQuestionIndex].answer) {
       setScore(prev => prev + 1);
     }
     setShowResult(true);
   };
 
   const handleNextQuestion = () => {
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < activeQuestions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
       setSelectedAnswer(null);
       setShowResult(false);
@@ -95,7 +113,7 @@ const QuranCompetitions: React.FC = () => {
   }
 
   if (gameState === 'active') {
-    const currentQuestion = questions[currentQuestionIndex];
+    const currentQuestion = activeQuestions[currentQuestionIndex];
     return (
       <div className="p-6 md:p-12 space-y-10 animate-in slide-in-from-bottom duration-700">
         <header className="flex justify-between items-center bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm">
@@ -112,7 +130,7 @@ const QuranCompetitions: React.FC = () => {
 
         <div className="bg-white p-12 rounded-[4rem] border border-slate-100 shadow-2xl relative overflow-hidden text-center space-y-12">
            <div className="absolute top-8 right-12">
-              <span className="text-soft-gold font-black text-xl">سؤال {currentQuestionIndex + 1} / {questions.length}</span>
+              <span className="text-soft-gold font-black text-xl">سؤال {currentQuestionIndex + 1} / {activeQuestions.length}</span>
            </div>
            
            <div className="space-y-6 pt-8">
@@ -162,7 +180,7 @@ const QuranCompetitions: React.FC = () => {
                 className="bg-quiet-green text-white px-12 py-4 rounded-2xl font-black text-xl shadow-xl hover:translate-y-[-2px] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {showResult 
-                  ? (currentQuestionIndex === questions.length - 1 ? 'عرض النتائج' : 'السؤال التالي') 
+                  ? (currentQuestionIndex === activeQuestions.length - 1 ? 'عرض النتائج' : 'السؤال التالي') 
                   : 'تحقق من الإجابة'
                 }
               </button>
@@ -173,7 +191,7 @@ const QuranCompetitions: React.FC = () => {
   }
 
   if (gameState === 'results') {
-    const percentage = Math.round((score / questions.length) * 100);
+    const percentage = Math.round((score / activeQuestions.length) * 100);
     const message = percentage > 80 ? "ممتاز! حفظك متين وقوي" : percentage > 50 ? "جيد جداً، تحتاج لبعض المراجعة" : "لا بأس، المراجعة المستمرة هي مفتاح الإتقان";
 
     return (
@@ -188,7 +206,7 @@ const QuranCompetitions: React.FC = () => {
           </div>
           <div className="bg-emerald-50 p-8 rounded-3xl border border-emerald-100 space-y-2">
              <p className="text-sm font-bold text-quiet-green">نتيجتك النهائية</p>
-             <p className="text-7xl font-black text-quiet-green tracking-tighter">{score}<span className="text-3xl text-slate-300"> / {questions.length}</span></p>
+             <p className="text-7xl font-black text-quiet-green tracking-tighter">{score}<span className="text-3xl text-slate-300"> / {activeQuestions.length}</span></p>
           </div>
           <div className="flex gap-4">
              <button onClick={handleStart} className="flex-1 flex items-center justify-center gap-3 bg-quiet-green text-white px-8 py-4 rounded-2xl font-black text-lg shadow-xl hover:scale-105 transition-all">
@@ -267,7 +285,13 @@ const QuranCompetitions: React.FC = () => {
         </div>
 
         <div className="pt-10 flex flex-col items-center space-y-6">
-           {selectedJuz.length === 0 && (
+           {quizError && (
+              <div className="flex items-center gap-2 text-red-600 bg-red-50 px-6 py-3 rounded-2xl animate-in fade-in">
+                 <AlertCircle size={20} />
+                 <span className="text-sm font-bold">{quizError}</span>
+              </div>
+            )}
+           {selectedJuz.length === 0 && !quizError && (
               <div className="flex items-center gap-2 text-amber-600 bg-amber-50 px-6 py-3 rounded-2xl animate-bounce">
                  <AlertCircle size={20} />
                  <span className="text-sm font-bold">يرجى اختيار جزء واحد على الأقل للبدء</span>

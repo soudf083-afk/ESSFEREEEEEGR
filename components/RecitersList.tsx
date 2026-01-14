@@ -1,9 +1,12 @@
-
 import React, { useState, useRef, useEffect } from 'react';
-import { RECITERS, SURAHS } from '../constants';
+import { SURAHS } from '../constants';
 import { Play, Pause, Headphones, Search, X, Volume2, Loader2, User, Music, AlertCircle } from 'lucide-react';
 
-const RecitersList: React.FC = () => {
+interface RecitersListProps {
+  reciters: any[];
+}
+
+const RecitersList: React.FC<RecitersListProps> = ({ reciters }) => {
   const [selectedReciter, setSelectedReciter] = useState<any>(null);
   const [selectedSurah, setSelectedSurah] = useState<any>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -29,15 +32,23 @@ const RecitersList: React.FC = () => {
       
       const surahNum = surah.number;
       const paddedSurahNum = String(surahNum).padStart(3, '0');
-      const reciterSubId = reciter.identifier.split('.')[1];
+      
+      const sources: string[] = [];
 
-      // Array of potential audio sources to ensure reliability
-      const sources = [
-        `https://cdn.islamic.network/quran/audio-surah/128/${reciter.identifier}/${surahNum}.mp3`,
-        `https://cdn.islamic.network/quran/audio-surah/64/${reciter.identifier}/${surahNum}.mp3`,
-        `https://server8.mp3quran.net/${reciterSubId}/${paddedSurahNum}.mp3`,
-        `https://audio.qurancdn.com/${reciterSubId}/mp3/${paddedSurahNum}.mp3`
-      ];
+      // Add islamic.network sources (bitrates 128 and 64)
+      sources.push(`https://cdn.islamic.network/quran/audio-surah/128/${reciter.identifier}/${surahNum}.mp3`);
+      sources.push(`https://cdn.islamic.network/quran/audio-surah/64/${reciter.identifier}/${surahNum}.mp3`);
+      
+      // Add multiple mp3quran.net server sources if mp3quranId exists
+      if (reciter.mp3quranId) {
+          for (let i = 6; i <= 16; i++) {
+              sources.push(`https://server${i}.mp3quran.net/${reciter.mp3quranId}/${paddedSurahNum}.mp3`);
+          }
+      }
+
+      // Fallback to older identifier format
+      const reciterSubId = reciter.identifier.split('.')[1];
+      sources.push(`https://audio.qurancdn.com/${reciterSubId}/mp3/${paddedSurahNum}.mp3`);
 
       let success = false;
       for (const url of sources) {
@@ -113,7 +124,7 @@ const RecitersList: React.FC = () => {
 
       {/* Reciters List - Names Only */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-40">
-        {RECITERS.map((reciter) => (
+        {reciters.map((reciter) => (
           <div 
             key={reciter.id} 
             onClick={() => setSelectedReciter(reciter)}
@@ -128,10 +139,8 @@ const RecitersList: React.FC = () => {
             </div>
 
             <div className="flex flex-col h-full relative z-10">
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 mb-6 ${
-                selectedReciter?.id === reciter.id ? 'bg-quiet-green text-white' : 'bg-emerald-50 text-quiet-green group-hover:bg-quiet-green group-hover:text-white'
-              }`}>
-                <User size={32} />
+              <div className="w-full h-20 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100">
+                <User size={32} className="text-quiet-green" />
               </div>
               
               <div className="space-y-3 flex-1">
@@ -145,7 +154,7 @@ const RecitersList: React.FC = () => {
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between">
-                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">تلاوة كاملة</span>
+                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">اختر سورة</span>
                 <div className="w-10 h-10 rounded-full border border-slate-100 flex items-center justify-center text-slate-300 group-hover:border-soft-gold group-hover:text-soft-gold transition-all bg-slate-50">
                    <Play size={18} fill="currentColor" />
                 </div>
@@ -162,8 +171,8 @@ const RecitersList: React.FC = () => {
           <div className="bg-white w-full max-w-5xl max-h-[85vh] overflow-hidden rounded-[4rem] flex flex-col relative z-10 shadow-2xl border-t-[10px] border-soft-gold">
              <div className="p-10 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-8 bg-slate-50/30">
                 <div className="flex items-center gap-5">
-                   <div className="w-20 h-20 bg-quiet-green rounded-3xl flex items-center justify-center text-white shadow-xl">
-                      <User size={40} />
+                   <div className="w-20 h-20 rounded-3xl bg-emerald-100 flex items-center justify-center shadow-xl border border-emerald-200">
+                     <User size={32} className="text-quiet-green" />
                    </div>
                    <div>
                       <h3 className="text-4xl font-black text-quiet-green">اختر السورة</h3>

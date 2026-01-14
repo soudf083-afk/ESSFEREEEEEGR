@@ -1,14 +1,13 @@
-
 import React from 'react';
 import { Award, Zap, Moon, Sun, Star } from 'lucide-react';
 import { City, Achievement } from './types';
 
-export const CITIES: City[] = [
-  { id: 1, name: 'بوابة النية', description: 'بداية رحلتك الإيمانية مع جزء عم', juzRange: [30, 30], isUnlocked: true },
-  { id: 2, name: 'مدينة النور', description: 'رحلة عبر الأجزاء الأخيرة', juzRange: [28, 29], isUnlocked: false },
-  { id: 3, name: 'واحة السكينة', description: 'تثبيت الحفظ في سور مسبحات', juzRange: [25, 27], isUnlocked: false },
-  { id: 4, name: 'قصر الفرقان', description: 'الغوص في المعاني العميقة', juzRange: [20, 24], isUnlocked: false },
-  { id: 5, name: 'جنة الحفاظ', description: 'الوصول إلى السور الطوال', juzRange: [1, 19], isUnlocked: false },
+export const CITIES: Omit<City, 'isUnlocked'>[] = [
+  { id: 1, name: 'بوابة النية', description: 'بداية رحلتك الإيمانية مع جزء عم', juzRange: [30, 30] },
+  { id: 2, name: 'مدينة النور', description: 'رحلة عبر الأجزاء الأخيرة', juzRange: [28, 29] },
+  { id: 3, name: 'واحة السكينة', description: 'تثبيت الحفظ في سور مسبحات', juzRange: [25, 27] },
+  { id: 4, name: 'قصر الفرقان', description: 'الغوص في المعاني العميقة', juzRange: [20, 24] },
+  { id: 5, name: 'جنة الحفاظ', description: 'الوصول إلى السور الطوال', juzRange: [1, 19] },
 ];
 
 export const INITIAL_ACHIEVEMENTS: Achievement[] = [
@@ -135,18 +134,18 @@ export const SURAHS: any[] = [
 ];
 
 export const RECITERS = [
-  { id: 1, name: "مشاري راشد العفاسي", identifier: "ar.alafasy", image: "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=800&auto=format&fit=crop", style: "عذب هادئ" },
-  { id: 2, name: "عبد الباسط عبد الصمد", identifier: "ar.abdulbasitmurattal", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop", style: "تجويد كلاسيكي" },
-  { id: 3, name: "محمود خليل الحصري", identifier: "ar.husary", image: "https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?q=80&w=800&auto=format&fit=crop", style: "معلم متقن" },
-  { id: 4, name: "ماهر المعيقلي", identifier: "ar.mahermuaiqly", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=800&auto=format&fit=crop", style: "خشوع الحرم" },
-  { id: 5, name: "سعود الشريم", identifier: "ar.saoodshuraym", image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=800&auto=format&fit=crop", style: "تلاوة سريعة" },
-  { id: 6, name: "ياسر الدوسري", identifier: "ar.yasseradosari", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=800&auto=format&fit=crop", style: "نبرة حجازية" },
-  { id: 7, name: "ناصر القطامي", identifier: "ar.naseralqatami", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=800&auto=format&fit=crop", style: "خاشع" },
-  { id: 8, name: "سعد الغامدي", identifier: "ar.saadalgamdi", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop", style: "مرتل" },
-  { id: 9, name: "محمد صديق المنشاوي", identifier: "ar.minshawi", image: "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?q=80&w=800&auto=format&fit=crop", style: "ترتيل هادئ" },
-  { id: 10, name: "أحمد العجمي", identifier: "ar.ahmedajamy", image: "https://images.unsplash.com/photo-1531123897727-8f129e16fd3c?q=80&w=800&auto=format&fit=crop", style: "مؤثر" },
-  { id: 11, name: "عبد الرحمن السديس", identifier: "ar.asudais", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=800&auto=format&fit=crop", style: "تلاوة الحرم" },
-  { id: 12, name: "خالد الجليل", identifier: "ar.khaledaljaleel", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop", style: "تلاوة خاشعة" },
+  { id: 1, name: "مشاري راشد العفاسي", identifier: "ar.alafasy", style: "عذب هادئ", mp3quranId: "Alafasy_128kbps" },
+  { id: 2, name: "عبد الباسط عبد الصمد", identifier: "ar.abdulbasitmurattal", style: "تجويد كلاسيكي", mp3quranId: "basit" },
+  { id: 3, name: "محمود خليل الحصري", identifier: "ar.husary", style: "معلم متقن", mp3quranId: "husr" },
+  { id: 4, name: "ماهر المعيقلي", identifier: "ar.mahermuaiqly", style: "خشوع الحرم", mp3quranId: "maher" },
+  { id: 5, name: "سعود الشريم", identifier: "ar.saoodshuraym", style: "تلاوة سريعة", mp3quranId: "shur" },
+  { id: 6, name: "ياسر الدوسري", identifier: "ar.yasseradosari", style: "نبرة حجازية", mp3quranId: "yasser" },
+  { id: 7, name: "ناصر القطامي", identifier: "ar.naseralqatami", style: "خاشع", mp3quranId: "qtm" },
+  { id: 8, name: "سعد الغامدي", identifier: "ar.saadalgamdi", style: "مرتل", mp3quranId: "s_gmd" },
+  { id: 9, name: "محمد صديق المنشاوي", identifier: "ar.minshawi", style: "ترتيل هادئ", mp3quranId: "minsh" },
+  { id: 10, name: "أحمد العجمي", identifier: "ar.ahmedajamy", style: "مؤثر", mp3quranId: "ajm" },
+  { id: 11, name: "عبد الرحمن السديس", identifier: "ar.asudais", style: "تلاوة الحرم", mp3quranId: "sds" },
+  { id: 12, name: "خالد الجليل", identifier: "ar.khaledaljaleel", style: "تلاوة خاشعة", mp3quranId: "jleel" },
 ];
 
 export const AZKAR = [

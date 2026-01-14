@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Home, Trophy, MessageSquare, Book, Users, Heart, User, Settings, Map } from 'lucide-react';
+import { Home, Trophy, MessageSquare, Book, Users, Heart, User, Settings, Map, Shield } from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -18,6 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab }) =>
     { id: 'reciters', icon: Users, label: 'المقرئون' },
     { id: 'azkar', icon: Heart, label: 'الأذكار' },
     { id: 'profile', icon: User, label: 'حسابي' },
+    { id: 'admin', icon: Shield, label: 'لوحة التحكم' },
   ];
 
   return (
@@ -67,8 +68,8 @@ const Layout: React.FC<LayoutProps> = ({ children, activeTab, setActiveTab }) =>
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-6 left-6 right-6 bg-white/95 backdrop-blur-xl border border-slate-100 px-4 py-3 flex justify-between items-center z-30 shadow-[0_20px_40px_rgba(0,0,0,0.1)] rounded-[2.5rem]">
-        {navItems.map((item) => (
+      <nav className="md:hidden fixed bottom-6 left-6 right-6 bg-white/95 backdrop-blur-xl border border-slate-100 px-4 py-3 flex justify-around items-center z-30 shadow-[0_20px_40px_rgba(0,0,0,0.1)] rounded-[2.5rem]">
+        {navItems.filter(item => item.id !== 'admin').slice(0, 5).map((item) => ( // Show first 5 items on mobile, excluding admin
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}

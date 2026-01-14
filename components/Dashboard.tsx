@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Star, Flame, Target, BookOpen, Crown, ChevronLeft, Sparkles } from 'lucide-react';
 import { getDailyMotivation } from '../services/geminiService';
+import { UserProgress } from '../types';
 
 const data = [
   { name: 'الأحد', lines: 5 },
@@ -14,7 +14,12 @@ const data = [
   { name: 'السبت', lines: 20 },
 ];
 
-const Dashboard: React.FC = () => {
+interface DashboardProps {
+  setActiveTab: (tab: string) => void;
+  userProgress: UserProgress;
+}
+
+const Dashboard: React.FC<DashboardProps> = ({ setActiveTab, userProgress }) => {
   const [motivation, setMotivation] = useState('يرفع الله الذين آمنوا منكم والذين أوتوا العلم درجات...');
   const [loadingMotivation, setLoadingMotivation] = useState(true);
 
@@ -25,6 +30,25 @@ const Dashboard: React.FC = () => {
       setLoadingMotivation(false);
     });
   }, []);
+
+  const handleShare = async () => {
+    const shareData = {
+      title: 'رسالة السماء لك اليوم من تطبيق إتقان',
+      text: `"${motivation}"\n\n- من تطبيق إتقان لتعلم القرآن`,
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.text);
+        alert('تم نسخ الرسالة إلى الحافظة!');
+      }
+    } catch (error) {
+      console.error('Error sharing:', error);
+      alert('عذراً، حدث خطأ أثناء محاولة المشاركة.');
+    }
+  };
 
   return (
     <div className="p-6 md:p-10 space-y-12">
@@ -41,11 +65,11 @@ const Dashboard: React.FC = () => {
             <div className="flex flex-wrap gap-4 pt-4">
                <div className="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 flex items-center gap-3">
                   <Flame size={20} className="text-orange-400" />
-                  <span className="font-bold text-sm">١٢ يوماً من الثبات</span>
+                  <span className="font-bold text-sm">{userProgress.streak} يوماً من الثبات</span>
                </div>
                <div className="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 flex items-center gap-3">
                   <Star size={20} className="text-soft-gold" />
-                  <span className="font-bold text-sm">١,٢٤٠ نقطة إتقان</span>
+                  <span className="font-bold text-sm">{userProgress.lightPoints.toLocaleString()} نقطة إتقان</span>
                </div>
             </div>
           </div>
@@ -67,7 +91,9 @@ const Dashboard: React.FC = () => {
                 </p>
               )}
               <div className="mt-8 pt-8 border-t border-white/10 flex justify-center">
-                <button className="text-soft-gold font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:translate-x-[-4px] transition-all">
+                <button 
+                  onClick={handleShare}
+                  className="text-soft-gold font-black text-xs uppercase tracking-widest flex items-center gap-2 hover:translate-x-[-4px] transition-all">
                    مشاركة النور <ChevronLeft size={14} />
                 </button>
               </div>
@@ -86,12 +112,15 @@ const Dashboard: React.FC = () => {
       {/* Primary Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
         {[
-          { label: 'نقاط الإتقان', value: '1,240', sub: '+12 اليوم', icon: Star, color: 'text-soft-gold', bg: 'bg-[#fcf8f1]', border: 'border-amber-100' },
-          { label: 'أيام متتالية', value: '12', sub: 'رقم قياسي!', icon: Flame, color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-100' },
-          { label: 'آيات محفوظة', value: '842', sub: '٨٥٪ من جزء عم', icon: BookOpen, color: 'text-quiet-green', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-          { label: 'إنجاز الأسبوع', value: '85%', sub: 'مستوى متفوق', icon: Target, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
+          { label: 'نقاط الإتقان', value: userProgress.lightPoints.toLocaleString(), sub: '+12 اليوم', icon: Star, color: 'text-soft-gold', bg: 'bg-[#fcf8f1]', border: 'border-amber-100', tab: 'profile' },
+          { label: 'أيام متتالية', value: userProgress.streak.toString(), sub: 'رقم قياسي!', icon: Flame, color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-100', tab: 'profile' },
+          { label: 'آيات محفوظة', value: userProgress.totalAyahsMemorized.toLocaleString(), sub: '٨٥٪ من جزء عم', icon: BookOpen, color: 'text-quiet-green', bg: 'bg-emerald-50', border: 'border-emerald-100', tab: 'journey' },
+          { label: 'إنجاز الأسبوع', value: '85%', sub: 'مستوى متفوق', icon: Target, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100', tab: 'competitions' },
         ].map((stat, i) => (
-          <div key={i} className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group relative overflow-hidden">
+          <button 
+            key={i} 
+            onClick={() => setActiveTab(stat.tab)}
+            className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group relative overflow-hidden text-right">
             <div className={`w-16 h-16 rounded-[1.5rem] ${stat.bg} ${stat.color} flex items-center justify-center mb-8 transition-transform group-hover:scale-110 shadow-inner border ${stat.border}`}>
               <stat.icon size={32} strokeWidth={2.5} />
             </div>
@@ -103,7 +132,7 @@ const Dashboard: React.FC = () => {
             <div className="absolute bottom-[-20px] right-[-20px] opacity-[0.03] group-hover:opacity-10 transition-opacity">
                <stat.icon size={120} />
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -179,7 +208,9 @@ const Dashboard: React.FC = () => {
                 </div>
               ))}
            </div>
-           <button className="w-full py-5 bg-quiet-green text-white rounded-2xl font-black shadow-xl hover:shadow-emerald-900/20 transition-all flex items-center justify-center gap-3">
+           <button 
+             onClick={() => setActiveTab('competitions')}
+             className="w-full py-5 bg-quiet-green text-white rounded-2xl font-black shadow-xl hover:shadow-emerald-900/20 transition-all flex items-center justify-center gap-3">
              استكشف جميع المسابقات <ChevronLeft size={18} />
            </button>
         </div>

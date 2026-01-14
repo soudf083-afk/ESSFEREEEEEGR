@@ -22,6 +22,7 @@ export interface Surah {
 }
 
 export interface UserProgress {
+  id: string;
   currentSurah: number;
   totalAyahsMemorized: number;
   lightPoints: number;
@@ -35,5 +36,4 @@ export interface City {
   name: string;
   description: string;
   juzRange: [number, number];
-  isUnlocked: boolean;
 }
